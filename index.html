@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>国語文法クッキング：用言の活用＆進化レシピ</title>
+<style>
+  body { font-family: sans-serif; background: #1a1b26; color: #c0caf5; margin: 0; padding: 15px; text-align: center; }
+  h1 { color: #ff9e64; margin: 5px 0; font-size: 22px; }
+  .tabs { display: flex; justify-content: center; gap: 10px; margin: 15px 0; }
+  .tab-btn { background: #24283b; color: #a9b1d6; border: 2px solid #414868; padding: 8px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  .tab-btn.active { background: #ff9e64; color: #1a1b26; border-color: #ff9e64; }
+  .panel { max-width: 720px; margin: 0 auto; padding: 20px; background: #24283b; border: 2px solid #414868; border-radius: 12px; }
+  .hidden { display: none; }
+  .question-box { background: #1a1b26; padding: 20px; border-radius: 8px; border: 1px solid #565f89; font-size: 22px; margin: 15px 0; }
+  .target { color: #f7768e; font-weight: bold; border-bottom: 3px solid #f7768e; padding: 0 3px; }
+  .step-title { font-size: 15px; color: #9ece6a; margin-bottom: 10px; font-weight: bold; }
+  .badge { display: inline-block; background: #2f3549; border: 1px solid #7aa2f7; color: #7aa2f7; padding: 3px 10px; border-radius: 15px; font-size: 12px; margin: 0 3px 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .btn { background: #2f3549; color: #fff; border: 1px solid #565f89; padding: 12px 4px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .btn:hover { background: #414868; border-color: #7aa2f7; }
+  .fb { margin-top: 15px; padding: 15px; border-radius: 8px; font-size: 14px; line-height: 1.6; }
+  .ok { background: rgba(158,206,106,0.15); border: 1px solid #9ece6a; color: #9ece6a; }
+  .ng { background: rgba(247,118,142,0.15); border: 1px solid #f7768e; color: #f7768e; }
+  .next-btn { margin-top: 10px; background: #9ece6a; color: #1a1b26; border: none; padding: 10px 24px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+  .cook-area { display: flex; justify-content: center; align-items: center; gap: 15px; margin: 15px 0; }
+  .slot { width: 100px; height: 110px; background: #1a1b26; border: 2px dashed #565f89; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 12px; cursor: pointer; padding: 4px; }
+  .item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 15px; }
+  .card { background: #1a1b26; border: 2px solid #414868; border-radius: 8px; padding: 8px 4px; cursor: pointer; }
+  .card:hover { border-color: #ff9e64; }
+  .card.off { opacity: 0.4; cursor: default; border-style: dashed; }
+  .card.off:hover { border-color: #414868; }
+  .px { width: 44px; height: 44px; image-rendering: pixelated; }
+  .sec-label { font-size: 13px; color: #ff9e64; font-weight: bold; margin: 15px 0 5px; text-align: left; }
+</style>
+</head>
+<body>
+
+<h1>🍳 国語文法クッキング：用言の活用（全120問）</h1>
+<div class="tabs">
+  <button id="t-quiz" class="tab-btn active" onclick="tab('quiz')">📝 文法クイズ</button>
+  <button id="t-cook" class="tab-btn" onclick="tab('cook')">🍳 キッチン＆料理図鑑 (<span id="rate">0/26</span>)</button>
+</div>
+
+<div id="v-quiz" class="panel">
+  <div style="font-size:13px; color:#e0af68;">食材ゲットまであと <b id="left">3</b> 問！（通算正解: <span id="wins">0</span>問）</div>
+  <div id="q-box" class="question-box">読み込み中...</div>
+  <div id="badges"></div>
+
+  <div id="s1">
+    <div class="step-title">【第1段階】活用の行（動詞）または品詞を選ぼう</div>
+    <div id="c1" class="grid-4"></div>
+  </div>
+  <div id="s2" class="hidden">
+    <div class="step-title">【第2段階】動詞の「活用の種類」はどれ？</div>
+    <div id="c2" class="grid-3"></div>
+  </div>
+  <div id="s3" class="hidden">
+    <div class="step-title" id="s3-t">【最終段階】活用形はどれ？</div>
+    <div id="c3" class="grid-3"></div>
+  </div>
+  <div id="fb" class="hidden"></div>
+</div>
+
+<div id="v-cook" class="panel hidden">
+  <h3>🔥 フライパン（下の冷蔵庫・図鑑から2つ選択）</h3>
+  <div class="cook-area">
+    <div id="sl0" class="slot" onclick="rmSlot(0)">素材1</div>
+    <div style="font-size:20px;">＋</div>
+    <div id="sl1" class="slot" onclick="rmSlot(1)">素材2</div>
+  </div>
+  <button id="c-btn" class="next-btn" style="background:#ff9e64;" onclick="cook()" disabled>調理する！</button>
+  <hr style="border-color:#414868; margin:15px 0;">
+  <div class="sec-label">🧺 基本食材（6種）</div>
+  <div id="i-list-base" class="item-grid"></div>
+  <div class="sec-label">🍽️ 料理図鑑（20種）</div>
+  <div id="i-list-dish" class="item-grid"></div>
+  <br><button onclick="resetData()" style="background:#414868; color:#fff; border:none; padding:5px 10px; font-size:11px; cursor:pointer;">セーブデータ初期化</button>
+</div>
+
+<script>
+const Q = [
+  // === 1. 五段活用（24問） ===
+  ["本を","読ま","ない。","マ行","五段活用","未然形","「読む」の未然形（〜ない）。"],
+  ["友達と","話そ","う。","サ行","五段活用","未然形","「話す」の未然形（〜う）。"],
+  ["絵を","描か","せる。","カ行","五段活用","未然形","「描く」の未然形（〜せる）。"],
+  ["犬に","噛ま","れた。","マ行","五段活用","未然形","「噛む」の未然形（〜れる）。"],
+  ["手紙を","書い","た。","カ行","五段活用","連用形","「書く」の連用形（イ音便＋た）。"],
+  ["パンを","買っ","て帰る。","ワ行","五段活用","連用形","「買う」の連用形（促音便＋て）。"],
+  ["海で","泳ぎ","ます。","カ行","五段活用","連用形","「泳ぐ（ガ行五段）」の連用形。"],
+  ["よく","噛ん","で食べる。","マ行","五段活用","連用形","「噛む」の連用形（撥音便＋で）。"],
+  ["大声で","歌う","。","ワ行","五段活用","終止形","「歌う」の終止形。文の言い切り。"],
+  ["荷物を","運ぶ","。","ハ行","五段活用","終止形","「運ぶ（バ行五段）」の終止形。"],
+  ["電気を","消す","。","サ行","五段活用","終止形","「消す」の終止形。文の言い切り。"],
+  ["太陽が","沈む","。","マ行","五段活用","終止形","「沈む」の終止形。文の言い切り。"],
+  ["公園で","遊ぶ","子供たち。","ハ行","五段活用","連体形","「遊ぶ（バ行五段）」の連体形。体言に続く。"],
+  ["星が","輝く","夜空。","カ行","五段活用","連体形","「輝く」の連体形。体言（夜空）に続く。"],
+  ["紙を","切る","はさみ。","ラ行","五段活用","連体形","「切る」の連体形。体言（はさみ）に続く。"],
+  ["自転車に","乗る","練習。","ラ行","五段活用","連体形","「乗る」の連体形。体言（練習）に続く。"],
+  ["速く","走れ","ば間に合う。","ラ行","五段活用","仮定形","「走る」の仮定形（〜ば）。"],
+  ["約束を","守れ","ば信頼される。","ラ行","五段活用","仮定形","「守る」の仮定形（〜ば）。"],
+  ["先生に","聞け","ば分かる。","カ行","五段活用","仮定形","「聞く」の仮定形（〜ば）。"],
+  ["川で","泳げ","ば涼しい。","カ行","五段活用","仮定形","「泳ぐ（ガ行五段）」の仮定形（〜ば）。"],
+  ["水を","飲め","。","マ行","五段活用","命令形","「飲む」の命令形。"],
+  ["急いで","行け","。","カ行","五段活用","命令形","「行く」の命令形。"],
+  ["言葉を","選べ","。","ハ行","五段活用","命令形","「選ぶ（バ行五段）」の命令形。"],
+  ["全力を","尽くせ","。","サ行","五段活用","命令形","「尽くす」の命令形。"],
+
+  // === 2. 上一段活用（18問） ===
+  ["テレビを","見","ない。","マ行","上一段活用","未然形","「見る」の未然形（〜ない）。"],
+  ["朝早く","起き","よう。","カ行","上一段活用","未然形","「起きる」の未然形（〜よう）。"],
+  ["服を","着","させる。","カ行","上一段活用","未然形","「着る」の未然形（〜させる）。"],
+  ["朝早く","起き","て顔を洗う。","カ行","上一段活用","連用形","「起きる」の連用形（〜て）。"],
+  ["階段を","降り","ます。","ラ行","上一段活用","連用形","「降りる」の連用形（〜ます）。"],
+  ["木から","落ち","た葉。","タ行","上一段活用","連用形","「落ちる」の連用形（〜た）。"],
+  ["毎朝六時に","起きる","。","カ行","上一段活用","終止形","「起きる」の終止形。文の言い切り。"],
+  ["鏡で自分の顔を","見る","。","マ行","上一段活用","終止形","「見る」の終止形。文の言い切り。"],
+  ["友達の言葉を","信じる","。","サ行","上一段活用","終止形","「信じる（ザ行上一段）」の終止形。"],
+  ["新しい服を","着る","楽しみ。","カ行","上一段活用","連体形","「着る」の連体形。体言（楽しみ）に続く。"],
+  ["舞台を","見る","観客。","マ行","上一段活用","連体形","「見る」の連体形。体言（観客）に続く。"],
+  ["バスを","降りる","人。","ラ行","上一段活用","連体形","「降りる」の連体形。体言（人）に続く。"],
+  ["映画を","見れ","ば感動する。","マ行","上一段活用","仮定形","「見る」の仮定形（〜ば）。"],
+  ["早く","起きれ","ば散歩できる。","カ行","上一段活用","仮定形","「起きる」の仮定形（〜ば）。"],
+  ["相手を","信じれ","ば道は開ける。","サ行","上一段活用","仮定形","「信じる（ザ行上一段）」の仮定形。"],
+  ["話を","信じろ","。","サ行","上一段活用","命令形","「信じる（ザ行上一段）」の命令形。"],
+  ["黒板を","見よ","。","マ行","上一段活用","命令形","「見る」の命令形（〜よ）。"],
+  ["早く","起きろ","。","カ行","上一段活用","命令形","「起きる」の命令形（〜ろ）。"],
+
+  // === 3. 下一段活用（18問） ===
+  ["答えを","考え","よう。","ア行","下一段活用","未然形","「考える」の未然形（〜よう）。"],
+  ["宿題を","忘れ","ずに出す。","ラ行","下一段活用","未然形","「忘れる」の未然形（〜ず）。"],
+  ["危険を","避け","られない。","カ行","下一段活用","未然形","「避ける」の未然形（〜られる）。"],
+  ["教室から","出","てください。","タ行","下一段活用","連用形","「出る（ダ行下一段）」の連用形。"],
+  ["目標を","決め","て行動する。","マ行","下一段活用","連用形","「決める」の連用形（〜て）。"],
+  ["電池が","切れ","た。","ラ行","下一段活用","連用形","「切れる」の連用形（〜た）。"],
+  ["名前を","覚える","。","ア行","下一段活用","終止形","「覚える」の終止形。文の言い切り。"],
+  ["川が海へ","流れる","。","ラ行","下一段活用","終止形","「流れる」の終止形。文の言い切り。"],
+  ["明日は","晴れる","だろう。","ラ行","下一段活用","終止形","「晴れる」の終止形（〜だろう）。"],
+  ["ゴミを","捨てる","場所。","タ行","下一段活用","連体形","「捨てる」の連体形。体言（場所）に続く。"],
+  ["ドアを","閉める","音。","マ行","下一段活用","連体形","「閉める」の連体形。体言（音）に続く。"],
+  ["野菜を","食べる","習慣。","ハ行","下一段活用","連体形","「食べる（バ行下一段）」の連体形。"],
+  ["窓を","開けれ","ば風が入る。","カ行","下一段活用","仮定形","「開ける」の仮定形（〜ば）。"],
+  ["約束を","忘れれ","ば困る。","ラ行","下一段活用","仮定形","「忘れる」の仮定形（〜ば）。"],
+  ["よく","考えれ","ば解ける問題だ。","ア行","下一段活用","仮定形","「考える」の仮定形（〜ば）。"],
+  ["窓を","閉め","ろ。","マ行","下一段活用","命令形","「閉める」の命令形。"],
+  ["野菜を","食べろ","。","ハ行","下一段活用","命令形","「食べる（バ行下一段）」の命令形。"],
+  ["外へ","出よ","。","タ行","下一段活用","命令形","「出る（ダ行下一段）」の命令形（〜よ）。"],
+
+  // === 4. カ行変格活用（12問） ===
+  ["明日もここに","来","ない。","カ行","カ行変格活用","未然形","「来る」の未然形（こ・ない）。"],
+  ["友を家に","来","させる。","カ行","カ行変格活用","未然形","「来る」の未然形（こ・させる）。"],
+  ["友達が家に","来","た。","カ行","カ行変格活用","連用形","「来る」の連用形（き・た）。"],
+  ["やっと春が","来","ました。","カ行","カ行変格活用","連用形","「来る」の連用形（き・ます）。"],
+  ["明日は台風が","来る","。","カ行","カ行変格活用","終止形","「来る」の終止形（くる）。文の言い切り。"],
+  ["もうすぐ電車が","来る","らしい。","カ行","カ行変格活用","終止形","「来る」の終止形（くる・らしい）。"],
+  ["バスが","来る","時間だ。","カ行","カ行変格活用","連体形","「来る」の連体形（くる）。体言に続く。"],
+  ["季節が","来る","たびに思い出す。","カ行","カ行変格活用","連体形","「来る」の連体形（くる・たび）。"],
+  ["彼が","来れ","ば出発する。","カ行","カ行変格活用","仮定形","「来る」の仮定形（くれ・ば）。"],
+  ["チャンスが","来れ","ば挑戦する。","カ行","カ行変格活用","仮定形","「来る」の仮定形（くれ・ば）。"],
+  ["こちらへ","来い","。","カ行","カ行変格活用","命令形","「来る」の命令形（こい）。"],
+  ["早く学校へ","来い","。","カ行","カ行変格活用","命令形","「来る」の命令形（こい）。"],
+
+  // === 5. サ行変格活用（18問） ===
+  ["決して無理を","し","ない。","サ行","サ行変格活用","未然形","「する」の未然形（し・ない）。"],
+  ["みんなと","相談し","よう。","サ行","サ行変格活用","未然形","「相談する」の未然形（〜よう）。"],
+  ["生徒に発表","さ","せる。","サ行","サ行変格活用","未然形","「発表する」の未然形（さ・せる）。"],
+  ["毎日","勉強し","ます。","サ行","サ行変格活用","連用形","「勉強する」の連用形（〜ます）。"],
+  ["部屋を","掃除し","た。","サ行","サ行変格活用","連用形","「掃除する」の連用形（〜た）。"],
+  ["丁寧に","説明し","てくれる。","サ行","サ行変格活用","連用形","「説明する」の連用形（〜て）。"],
+  ["放課後に体育館で練習","する","。","サ行","サ行変格活用","終止形","「練習する」の終止形。文の言い切り。"],
+  ["明日は地域のボランティアを","する","。","サ行","サ行変格活用","終止形","「する」の終止形。文の言い切り。"],
+  ["これから試合を","開始する","。","サ行","サ行変格活用","終止形","「開始する」の終止形。文の言い切り。"],
+  ["運動を","する","ことは大切だ。","サ行","サ行変格活用","連体形","「する」の連体形。体言（こと）に続く。"],
+  ["料理を","する","楽しさ。","サ行","サ行変格活用","連体形","「する」の連体形。体言（楽しさ）に続く。"],
+  ["読書を","する","時間が増えた。","サ行","サ行変格活用","連体形","「する」の連体形。体言（時間）に続く。"],
+  ["準備を","すれ","ば安心だ。","サ行","サ行変格活用","仮定形","「する」の仮定形（〜ば）。"],
+  ["努力","すれ","ば結果が出る。","サ行","サ行変格活用","仮定形","「努力する」の仮定形（〜ば）。"],
+  ["協力","すれ","ば早く終わる。","サ行","サ行変格活用","仮定形","「協力する」の仮定形（〜ば）。"],
+  ["静かに","しろ","。","サ行","サ行変格活用","命令形","「する」の命令形（しろ）。"],
+  ["しっかり","勉強しろ","。","サ行","サ行変格活用","命令形","「勉強する」の命令形（〜しろ）。"],
+  ["集中","せよ","。","サ行","サ行変格活用","命令形","「集中する」の命令形（〜せよ）。"],
+
+  // === 6. 形容詞（15問） ===
+  ["もっと","強かろ","う。","形容詞","","未然形","形容詞「強い」の未然形（〜う）。"],
+  ["明日は","寒かろ","う。","形容詞","","未然形","形容詞「寒い」の未然形（〜う）。"],
+  ["その景色は","美しかろ","う。","形容詞","","未然形","形容詞「美しい」の未然形（〜う）。"],
+  ["空が","美しく","なった。","形容詞","","連用形","形容詞「美しい」の連用形（〜なる）。"],
+  ["昨日は","楽しかっ","た。","形容詞","","連用形","形容詞「楽しい」の連用形（〜た）。"],
+  ["足が","速く","て驚く。","形容詞","","連用形","形容詞「速い」の連用形（〜て）。"],
+  ["この本は","面白い","。","形容詞","","終止形","形容詞「面白い」の終止形。文の言い切り。"],
+  ["ケーキは","甘い","。","形容詞","","終止形","形容詞「甘い」の終止形。文の言い切り。"],
+  ["星が","まぶしい","。","形容詞","","終止形","形容詞「まぶしい」の終止形。文の言い切り。"],
+  ["とても","高い","山だ。","形容詞","","連体形","形容詞「高い」の連体形。体言（山）に続く。"],
+  ["水が","冷たい","季節。","形容詞","","連体形","形容詞「冷たい」の連体形。体言（季節）に続く。"],
+  ["心が","優しい","人。","形容詞","","連体形","形容詞「優しい」の連体形。体言（人）に続く。"],
+  ["明日は","寒けれ","ばコートを着る。","形容詞","","仮定形","形容詞「寒い」の仮定形（〜ば）。"],
+  ["部屋が","暗けれ","ば電気をつける。","形容詞","","仮定形","形容詞「暗い」の仮定形（〜ば）。"],
+  ["値段が","安けれ","ば買おう。","形容詞","","仮定形","形容詞「安い」の仮定形（〜ば）。"],
+
+  // === 7. 形容動詞（15問） ===
+  ["明日は","晴れだろ","う。","形容動詞","","未然形","形容動詞「晴れだ」の未然形（〜う）。"],
+  ["会場は","賑やかだろ","う。","形容動詞","","未然形","形容動詞「賑やかだ」の未然形（〜う）。"],
+  ["彼なら","大丈夫だろ","う。","形容動詞","","未然形","形容動詞「大丈夫だ」の未然形（〜う）。"],
+  ["部屋を","きれいに","する。","形容動詞","","連用形","形容動詞「きれいだ」の連用形（〜する）。"],
+  ["いつも","元気だっ","た祖父。","形容動詞","","連用形","形容動詞「元気だ」の連用形（〜た）。"],
+  ["体が","丈夫で","助かる。","形容動詞","","連用形","形容動詞「丈夫だ」の連用形（〜で）。"],
+  ["海が","穏やかだ","。","形容動詞","","終止形","形容動詞「穏やかだ」の終止形。文の言い切り。"],
+  ["景色が","豊かだ","。","形容動詞","","終止形","形容動詞「豊かだ」の終止形。文の言い切り。"],
+  ["この街は夜も","安全だ","。","形容動詞","","終止形","形容動詞「安全だ」の終止形。文の言い切り。"],
+  ["とても","静かな","図書館だ。","形容動詞","","連体形","形容動詞「静かだ」の連体形。体言に続く。"],
+  ["とても","親切な","店員さん。","形容動詞","","連体形","形容動詞「親切だ」の連体形。体言に続く。"],
+  ["とても","大切な","宝物。","形容動詞","","連体形","形容動詞「大切だ」の連体形。体言に続く。"],
+  ["操作が","簡単なら","買いたい。","形容動詞","","仮定形","形容動詞「簡単だ」の仮定形（〜なら）。"],
+  ["時間が","自由なら","参加する。","形容動詞","","仮定形","形容動詞「自由だ」の仮定形（〜なら）。"],
+  ["天気","良好ならば","出航する。","形容動詞","","仮定形","形容動詞「良好だ」の仮定形（〜ならば）。"]
+];
+
+const ROW_DISPLAY = {
+  "ア行": "ア行",
+  "カ行": "カ行（ガ行）",
+  "サ行": "サ行（ザ行）",
+  "タ行": "タ行（ダ行）",
+  "ナ行": "ナ行",
+  "ハ行": "ハ行（バ行）",
+  "マ行": "マ行",
+  "ヤ行": "ヤ行",
+  "ラ行": "ラ行",
+  "ワ行": "ワ行",
+  "形容詞": "形容詞",
+  "形容動詞": "形容動詞"
+};
+
+const ROWS = Object.keys(ROW_DISPLAY);
+const TYPES = ["五段活用","上一段活用","下一段活用","カ行変格活用","サ行変格活用"];
+const FORMS = ["未然形","連用形","終止形","連体形","仮定形","命令形"];
+
+// 全26種類（基本食材6種 ＋ 料理19種 ＋ 失敗作1種）のドット絵SVG
+const ITEMS = {
+  // --- 基本食材（6種） ---
+  rice:   { n:'ごはん', d:true, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#fff" d="M5 4h6v1h2v3H3V5h2V4z"/><path fill="#4fc3f7" d="M2 8h12v3h-2v2H4v-2H2V8z"/><path fill="#0288d1" d="M4 11h8v2H4v-2z"/></svg>' },
+  bread:  { n:'パン', d:true, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#d4882a" d="M4 3h8v1h2v3h-1v6H3V7H2V4h2V3z"/><path fill="#ffe082" d="M4 5h8v7H4V5z"/></svg>' },
+  meat:   { n:'お肉', d:true, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#e53935" d="M4 4h6v1h2v2h1v4h-2v1H5v-1H3V6h1V4z"/><path fill="#ffcdd2" d="M5 6h4v2H5V6z"/><path fill="#fff" d="M11 5h3v2h-3V5z"/></svg>' },
+  fish:   { n:'お魚', d:true, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#29b6f6" d="M5 5h6v1h2v4h-2v1H5v-1H4V6h1V5zM2 6h2v4H2V6z"/><path fill="#b3e5fc" d="M6 7h5v2H6V7z"/><path fill="#1a1b26" d="M11 7h1v1h-1V7z"/></svg>' },
+  egg:    { n:'たまご', d:true, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#ffe0b2" d="M6 2h4v2h2v3h1v4h-1v2h-2v1H6v-1H4v-2H3V7h1V4h2V2z"/><path fill="#fff" d="M6 4h2v3H6V4z"/></svg>' },
+  cheese: { n:'チーズ', d:true, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#ffd54f" d="M6 4h4v1h3v6H3V6h3V4z"/><path fill="#ffb300" d="M3 9h10v3H3V9zm2-2h2v1H5V7zm4 1h2v1H9V8z"/></svg>' },
+
+  // --- 同じ食材同士（6品） ---
+  hamburg: { n:'ハンバーグ', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#cfd8dc" d="M2 9h12v2h-2v2H4v-2H2V9z"/><path fill="#5d4037" d="M4 5h8v4H4V5z"/><path fill="#3e2723" d="M5 6h2v1H5V6zm4 1h2v1H9V7z"/></svg>' },
+  tamago:  { n:'だし巻き卵', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#81c784" d="M2 10h12v2H2v-2z"/><path fill="#ffca28" d="M4 5h8v5H4V5z"/><path fill="#ff8f00" d="M6 5h1v5H6V5zm3 0h1v5H9V5z"/></svg>' },
+  sashimi: { n:'お刺身盛り', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#8d6e63" d="M2 9h12v3H2V9z"/><path fill="#ff5252" d="M3 6h4v3H3V6z"/><path fill="#ffab91" d="M8 6h5v3H8V6z"/><path fill="#66bb6a" d="M7 7h1v2H7V7z"/></svg>' },
+  fondue:  { n:'チーズフォンデュ', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#d84315" d="M4 7h8v5H4V7z"/><path fill="#ffd54f" d="M4 6h8v2H4V6z"/><path fill="#ffe082" d="M7 3h2v3H7V3z"/></svg>' },
+  toast:   { n:'トースト', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#a15c1c" d="M4 3h8v1h2v3h-1v6H3V7H2V4h2V3z"/><path fill="#ffcc80" d="M4 5h8v7H4V5z"/><path fill="#fff59d" d="M6 7h4v3H6V7z"/></svg>' },
+  onigiri: { n:'おにぎり', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#fff" d="M7 3h2v2h2v2h2v5H3V7h2V5h2V3z"/><path fill="#263238" d="M6 8h4v4H6V8z"/></svg>' },
+
+  // --- 食材 × 食材（7品） ---
+  tkg:     { n:'卵かけごはん', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#fff" d="M4 5h8v3H4V5z"/><path fill="#ffb300" d="M6 5h4v2H6V5z"/><path fill="#ef5350" d="M2 8h12v3h-2v2H4v-2H2V8z"/></svg>' },
+  gyudon:  { n:'牛丼', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#6d4c41" d="M3 5h10v3H3V5z"/><path fill="#ff7043" d="M5 5h2v2H5V5z"/><path fill="#37474f" d="M2 8h12v3h-2v2H4v-2H2V8z"/></svg>' },
+  yakizakana:{ n:'焼き魚定食', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#a1887f" d="M1 4h14v9H1V4z"/><path fill="#78909c" d="M3 6h6v2H3V6z"/><path fill="#fff" d="M10 6h4v3h-4V6z"/><path fill="#ff7043" d="M4 10h3v2H4v-2z"/></svg>' },
+  risotto: { n:'チーズリゾット', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#e0e0e0" d="M2 8h12v3h-2v2H4v-2H2V8z"/><path fill="#fff59d" d="M4 6h8v2H4V6z"/><path fill="#66bb6a" d="M7 5h2v1H7V5z"/></svg>' },
+  eggsand: { n:'たまごサンド', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#ffe082" d="M3 5h10v2H3V5zm0 4h10v2H3V9z"/><path fill="#ffca28" d="M3 7h10v2H3V7z"/></svg>' },
+  chtoast: { n:'チーズトースト', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#d4882a" d="M3 4h10v9H3V4z"/><path fill="#ffd54f" d="M4 5h8v7H4V5z"/><path fill="#e65100" d="M5 6h2v1H5V6zm4 3h2v1H9V9z"/></svg>' },
+  oyakogu: { n:'親子丼の具', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#546e7a" d="M3 7h10v4H3V7z"/><path fill="#ffca28" d="M4 5h8v3H4V5z"/><path fill="#8d6e63" d="M5 6h2v2H5V6zm4 0h2v2H9V6z"/></svg>' },
+
+  // --- 多段階進化料理（6品） ---
+  burger:  { n:'ハンバーガー', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#e69c3a" d="M4 4h8v2H4V4zm0 6h8v2H4v-2z"/><path fill="#66bb6a" d="M3 6h10v1H3V6z"/><path fill="#5d4037" d="M3 7h10v3H3V7z"/></svg>' },
+  chburger:{ n:'チーズバーガー', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#e69c3a" d="M4 3h8v2H4V3zm0 8h8v2H4v-2z"/><path fill="#66bb6a" d="M3 5h10v1H3V5z"/><path fill="#ffd54f" d="M3 6h10v2H3V6z"/><path fill="#5d4037" d="M3 8h10v3H3V8z"/></svg>' },
+  locomoco:{ n:'ロコモコ丼', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#5d4037" d="M4 5h8v3H4V5z"/><path fill="#fff" d="M6 4h4v2H6V4z"/><path fill="#ffb300" d="M7 4h2v1H7V4z"/><path fill="#4fc3f7" d="M2 8h12v3h-2v2H4v-2H2V8z"/></svg>' },
+  chahan:  { n:'チャーハン', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#ffcc80" d="M4 4h8v1h2v3H2V5h2V4z"/><path fill="#e53935" d="M5 6h1v1H5V6z"/><path fill="#66bb6a" d="M9 5h2v1H9V5z"/><path fill="#e53935" d="M2 8h12v3h-2v2H4v-2H2V8z"/></svg>' },
+  sushi:   { n:'特上お寿司', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#8d6e63" d="M1 10h14v2H1v-2z"/><path fill="#fff" d="M3 7h4v3H3V7zm6 0h4v3H9V7z"/><path fill="#ff5252" d="M2 6h6v2H2V6z"/><path fill="#ffab40" d="M8 6h6v2H8V6z"/></svg>' },
+  oyakodon:{ n:'ふわとろ親子丼', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#ffca28" d="M3 5h10v3H3V5z"/><path fill="#66bb6a" d="M7 4h2v2H7V4z"/><path fill="#d32f2f" d="M2 8h12v3h-2v2H4v-2H2V8z"/></svg>' },
+
+  // --- 失敗作（1種） ---
+  burn:    { n:'黒焦げ料理', d:false, s:'<svg class="px" viewBox="0 0 16 16"><path fill="#424242" d="M5 5h6v2h2v3H3V7h2V5z"/><path fill="#757575" d="M6 2h1v2H6V2zm3 1h1v2H9V3z"/><path fill="#212121" d="M4 8h8v2H4V8z"/></svg>' }
+};
+
+// 全19種の料理レシピ（材料IDをアルファベット順にソートして '+' で結合）
+const RECIPES = {
+  // 同じ食材同士（6品）
+  'meat+meat': 'hamburg',
+  'egg+egg': 'tamago',
+  'fish+fish': 'sashimi',
+  'cheese+cheese': 'fondue',
+  'bread+bread': 'toast',
+  'rice+rice': 'onigiri',
+  // 食材 × 食材（7品）
+  'egg+rice': 'tkg',
+  'meat+rice': 'gyudon',
+  'fish+rice': 'yakizakana',
+  'cheese+rice': 'risotto',
+  'bread+egg': 'eggsand',
+  'bread+cheese': 'chtoast',
+  'egg+meat': 'oyakogu',
+  // 料理 × 食材の進化レシピ（6品）
+  'bread+hamburg': 'burger',
+  'burger+cheese': 'chburger',
+  'hamburg+rice': 'locomoco',
+  'meat+tkg': 'chahan',
+  'rice+sashimi': 'sushi',
+  'oyakogu+rice': 'oyakodon'
+};
+
+let db = JSON.parse(localStorage.getItem('kq_cook_v3')) || { inv:{}, disc:{}, wins:0, combo:0 };
+let cur = null, selR = "", selT = "", slots = [];
+
+function save() {
+  localStorage.setItem('kq_cook_v3', JSON.stringify(db));
+  document.getElementById('wins').textContent = db.wins;
+  document.getElementById('left').textContent = 3 - db.combo;
+  document.getElementById('rate').textContent = Object.keys(db.disc).length + '/' + Object.keys(ITEMS).length;
+}
+
+function mkBtns(elId, list, fn, labelMap) {
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  list.forEach(x => {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.textContent = labelMap ? labelMap[x] : x;
+    b.onclick = () => fn(x);
+    el.appendChild(b);
+  });
+}
+
+function nextQ() {
+  let nxt;
+  do {
+    nxt = Q[Math.floor(Math.random() * Q.length)];
+  } while (nxt === cur && Q.length > 1);
+  cur = nxt;
+  selR = ""; selT = "";
+  document.getElementById('q-box').innerHTML = cur[0] + '<span class="target">' + cur[1] + '</span>' + cur[2];
+  document.getElementById('badges').innerHTML = '';
+  document.getElementById('s1').classList.remove('hidden');
+  document.getElementById('s2').classList.add('hidden');
+  document.getElementById('s3').classList.add('hidden');
+  document.getElementById('fb').classList.add('hidden');
+  mkBtns('c1', ROWS, step1, ROW_DISPLAY);
+}
+
+function step1(r) {
+  if (r !== cur[3]) {
+    const rowLabel = ROW_DISPLAY[cur[3]];
+    const ans = cur[4] ? rowLabel + '・' + cur[4] : rowLabel;
+    return endQ(false, '残念！正解は【' + ans + '】です。<br>' + cur[6]);
+  }
+  selR = r;
+  const rowLabel = ROW_DISPLAY[r];
+  document.getElementById('s1').classList.add('hidden');
+  document.getElementById('badges').innerHTML = '<span class="badge">✔ ' + rowLabel + '</span>';
+  if (r === '形容詞' || r === '形容動詞') {
+    document.getElementById('s3-t').textContent = '【第2段階】活用形はどれ？';
+    document.getElementById('s3').classList.remove('hidden');
+    mkBtns('c3', FORMS, step3);
+  } else {
+    document.getElementById('s2').classList.remove('hidden');
+    mkBtns('c2', TYPES, step2);
+  }
+}
+
+function step2(t) {
+  if (t !== cur[4]) {
+    return endQ(false, '惜しい！正解は【' + cur[4] + '】です。<br>' + cur[6]);
+  }
+  selT = t;
+  document.getElementById('s2').classList.add('hidden');
+  document.getElementById('badges').innerHTML += '<span class="badge">✔ ' + t + '</span>';
+  document.getElementById('s3-t').textContent = '【第3段階】活用形はどれ？';
+  document.getElementById('s3').classList.remove('hidden');
+  mkBtns('c3', FORMS, step3);
+}
+
+function step3(f) {
+  if (f !== cur[5]) {
+    return endQ(false, '惜しい！活用形は【' + cur[5] + '】です。<br>' + cur[6]);
+  }
+  db.wins++; db.combo++;
+  let bonus = '';
+  if (db.combo >= 3) {
+    db.combo = 0;
+    const pool = Object.keys(ITEMS).filter(k => ITEMS[k].d);
+    const id = pool[Math.floor(Math.random() * pool.length)];
+    db.inv[id] = (db.inv[id] || 0) + 1;
+    db.disc[id] = true;
+    bonus = '<br><br>🧺 <b>3問クリア報酬！食材『' + ITEMS[id].n + '』を手に入れた！</b>';
+  }
+  save();
+  const rowLabel = ROW_DISPLAY[cur[3]];
+  const ans = cur[4] ? rowLabel + '・' + cur[4] + '・' + cur[5] : rowLabel + '・' + cur[5];
+  endQ(true, '🎉 大正解！【' + ans + '】<br>' + cur[6] + bonus);
+}
+
+function endQ(ok, msg) {
+  ['s1','s2','s3'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  const fb = document.getElementById('fb');
+  fb.className = 'fb ' + (ok ? 'ok' : 'ng');
+  fb.innerHTML = msg + '<br><button class="next-btn" onclick="nextQ()">次の問題へ ➔</button>';
+  fb.classList.remove('hidden');
+}
+
+function tab(t) {
+  document.getElementById('t-quiz').classList.toggle('active', t === 'quiz');
+  document.getElementById('t-cook').classList.toggle('active', t === 'cook');
+  document.getElementById('v-quiz').classList.toggle('hidden', t !== 'quiz');
+  document.getElementById('v-cook').classList.toggle('hidden', t !== 'cook');
+  if (t === 'cook') drawCook();
+}
+
+function addSlot(id) {
+  if (slots.length >= 2) return;
+  if ((db.inv[id] || 0) <= slots.filter(x => x === id).length) return;
+  slots.push(id); drawCook();
+}
+function rmSlot(i) { if (slots[i]) { slots.splice(i, 1); drawCook(); } }
+
+function cook() {
+  if (slots.length !== 2) return;
+  const used = slots.slice();
+  db.inv[used[0]]--; db.inv[used[1]]--;
+  const res = RECIPES[used.slice().sort().join('+')] || 'burn';
+  db.inv[res] = (db.inv[res] || 0) + 1;
+  db.disc[res] = true;
+  slots = []; save(); drawCook();
+
+  if (res === 'burn') {
+    const pick = used[Math.floor(Math.random() * 2)];
+    let rem = 0;
+    Object.keys(RECIPES).forEach(k => {
+      const dish = RECIPES[k];
+      if (k.split('+').includes(pick) && !db.disc[dish]) rem++;
+    });
+    const hintMsg = rem > 0
+      ? '💡 ヒント：『' + ITEMS[pick].n + '』を使う未発見レシピはあと' + rem + 'つ！'
+      : '💡 ヒント：『' + ITEMS[pick].n + '』を使うレシピはすべて発見済みだ！';
+    alert('モクモク…調理失敗！『' + ITEMS[res].n + '』ができてしまった…\n\n' + hintMsg);
+  } else {
+    alert('✨美味しそうに完成！『' + ITEMS[res].n + '』を作った！');
+  }
+}
+
+function renderCard(id) {
+  const cnt = db.inv[id] || 0;
+  const c = document.createElement('div');
+  c.className = 'card' + (cnt === 0 ? ' off' : '');
+  if (cnt > 0) c.onclick = () => addSlot(id);
+  c.innerHTML = db.disc[id]
+    ? ITEMS[id].s + '<div style="font-size:12px;font-weight:bold;">' + ITEMS[id].n + '</div><div style="font-size:11px;color:#e0af68;">所持:' + cnt + '</div>'
+    : '<div style="height:44px;line-height:44px;font-size:20px;">❓</div><div style="font-size:12px;">？？？</div><div style="font-size:11px;">未発見</div>';
+  return c;
+}
+
+function drawCook() {
+  [0,1].forEach(i => {
+    const el = document.getElementById('sl' + i);
+    const id = slots[i];
+    el.innerHTML = id ? ITEMS[id].s + '<div>' + ITEMS[id].n + '</div>' : '素材' + (i+1);
+    el.style.borderStyle = id ? 'solid' : 'dashed';
+    el.style.borderColor = id ? '#ff9e64' : '#565f89';
+  });
+  document.getElementById('c-btn').disabled = (slots.length !== 2);
+
+  const baseList = document.getElementById('i-list-base');
+  const dishList = document.getElementById('i-list-dish');
+  baseList.innerHTML = '';
+  dishList.innerHTML = '';
+
+  Object.keys(ITEMS).forEach(id => {
+    if (ITEMS[id].d) {
+      baseList.appendChild(renderCard(id));
+    } else {
+      dishList.appendChild(renderCard(id));
+    }
+  });
+}
+
+function resetData() {
+  if (!confirm('食材や料理のデータ・正解数を初期化しますか？')) return;
+  localStorage.removeItem('kq_cook_v3');
+  db = { inv:{}, disc:{}, wins:0, combo:0 };
+  slots = []; save(); drawCook();
+}
+
+save();
+nextQ();
+</script>
+</body>
+</html>
