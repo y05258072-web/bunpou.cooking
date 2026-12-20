@@ -114,12 +114,16 @@
   <div id="q-box" class="question-box">読み込み中...</div>
   <div id="badges"></div>
 
-  <div id="s1">
-    <div class="step-title">【第1段階】活用の行（動詞）または品詞を選ぼう</div>
+  <div id="s0">
+    <div class="step-title">【第1段階】この言葉の品詞はどれ？</div>
+    <div id="c0" class="grid-3"></div>
+  </div>
+  <div id="s1" class="hidden">
+    <div class="step-title">【第2段階】動詞の「活用の行」はどれ？</div>
     <div id="c1" class="grid-4"></div>
   </div>
   <div id="s2" class="hidden">
-    <div class="step-title">【第2段階】動詞の「活用の種類」はどれ？</div>
+    <div class="step-title">【第3段階】動詞の「活用の種類」はどれ？</div>
     <div id="c2" class="grid-3"></div>
   </div>
   <div id="s3" class="hidden">
@@ -287,7 +291,8 @@ const ROW_DISPLAY = {
   "形容動詞": "形容動詞"
 };
 
-const ROWS = Object.keys(ROW_DISPLAY);
+const POS = ["動詞", "形容詞", "形容動詞"];
+const VERB_ROWS = Object.keys(ROW_DISPLAY).filter(r => r !== "形容詞" && r !== "形容動詞");
 const TYPES = ["五段活用","上一段活用","下一段活用","カ行変格活用","サ行変格活用"];
 const FORMS = ["未然形","連用形","終止形","連体形","仮定形","命令形"];
 
@@ -455,33 +460,49 @@ function nextQ() {
   selR = ""; selT = "";
   document.getElementById('q-box').innerHTML = cur[0] + '<span class="target">' + cur[1] + '</span>' + cur[2];
   document.getElementById('badges').innerHTML = '';
-  document.getElementById('s1').classList.remove('hidden');
+  document.getElementById('s0').classList.remove('hidden');
+  document.getElementById('s1').classList.add('hidden');
   document.getElementById('s2').classList.add('hidden');
   document.getElementById('s3').classList.add('hidden');
   document.getElementById('fb').classList.add('hidden');
-  mkBtns('c1', ROWS, step1, ROW_DISPLAY);
+  mkBtns('c0', POS, step0);
 }
 
+// ① 品詞の判定
+function step0(p) {
+  const actualPos = (cur[3] === '形容詞' || cur[3] === '形容動詞') ? cur[3] : '動詞';
+  if (p !== actualPos) {
+    return handleWrong('残念！正解は【' + actualPos + '】です。<br>' + cur[6]);
+  }
+  document.getElementById('s0').classList.add('hidden');
+  document.getElementById('badges').innerHTML = '<span class="badge">✔ ' + p + '</span>';
+
+  if (p === '動詞') {
+    document.getElementById('s1').classList.remove('hidden');
+    mkBtns('c1', VERB_ROWS, step1, ROW_DISPLAY);
+  } else {
+    selR = p;
+    document.getElementById('s3-t').textContent = '【第2段階】活用形はどれ？';
+    document.getElementById('s3').classList.remove('hidden');
+    mkBtns('c3', FORMS, step3);
+  }
+}
+
+// ② 行の判定（動詞のみ）
 function step1(r) {
   if (r !== cur[3]) {
     const rowLabel = ROW_DISPLAY[cur[3]];
-    const ans = cur[4] ? rowLabel + '・' + cur[4] : rowLabel;
-    return handleWrong('残念！正解は【' + ans + '】です。<br>' + cur[6]);
+    return handleWrong('残念！正解は【' + rowLabel + '・' + cur[4] + '】です。<br>' + cur[6]);
   }
   selR = r;
   const rowLabel = ROW_DISPLAY[r];
   document.getElementById('s1').classList.add('hidden');
-  document.getElementById('badges').innerHTML = '<span class="badge">✔ ' + rowLabel + '</span>';
-  if (r === '形容詞' || r === '形容動詞') {
-    document.getElementById('s3-t').textContent = '【第2段階】活用形はどれ？';
-    document.getElementById('s3').classList.remove('hidden');
-    mkBtns('c3', FORMS, step3);
-  } else {
-    document.getElementById('s2').classList.remove('hidden');
-    mkBtns('c2', TYPES, step2);
-  }
+  document.getElementById('badges').innerHTML += '<span class="badge">✔ ' + rowLabel + '</span>';
+  document.getElementById('s2').classList.remove('hidden');
+  mkBtns('c2', TYPES, step2);
 }
 
+// ③ 活用の種類の判定（動詞のみ）
 function step2(t) {
   if (t !== cur[4]) {
     return handleWrong('惜しい！正解は【' + cur[4] + '】です。<br>' + cur[6]);
@@ -489,18 +510,19 @@ function step2(t) {
   selT = t;
   document.getElementById('s2').classList.add('hidden');
   document.getElementById('badges').innerHTML += '<span class="badge">✔ ' + t + '</span>';
-  document.getElementById('s3-t').textContent = '【第3段階】活用形はどれ？';
+  document.getElementById('s3-t').textContent = '【第4段階】活用形はどれ？';
   document.getElementById('s3').classList.remove('hidden');
   mkBtns('c3', FORMS, step3);
 }
 
+// ④ 活用形の判定
 function step3(f) {
   if (f !== cur[5]) {
     return handleWrong('惜しい！活用形は【' + cur[5] + '】です。<br>' + cur[6]);
   }
 
   const rowLabel = ROW_DISPLAY[cur[3]];
-  const ans = cur[4] ? rowLabel + '・' + cur[4] + '・' + cur[5] : rowLabel + '・' + cur[5];
+  const ans = cur[4] ? '動詞・' + rowLabel + '・' + cur[4] + '・' + cur[5] : rowLabel + '・' + cur[5];
 
   if (mode === 'streak') {
     streakCount++;
@@ -554,7 +576,7 @@ function handleWrong(baseMsg) {
 }
 
 function endQ(ok, msg, btnLabel) {
-  ['s1','s2','s3'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  ['s0','s1','s2','s3'].forEach(id => document.getElementById(id).classList.add('hidden'));
   const fb = document.getElementById('fb');
   fb.className = 'fb ' + (ok ? 'ok' : 'ng');
   fb.innerHTML = msg + '<br><button class="next-btn" onclick="nextQ()">' + btnLabel + '</button>';
