@@ -54,17 +54,164 @@
   .card.off:hover { border-color: #414868; }
   .px { width: 44px; height: 44px; image-rendering: pixelated; }
   .sec-label { font-size: 13px; color: #ff9e64; font-weight: bold; margin: 15px 0 5px; text-align: left; }
+
+  /* === コンプリート特別仕様テーマ === */
+  body.is-complete {
+    background:
+      radial-gradient(circle at 15% 15%, rgba(255, 213, 79, 0.16), transparent 32%),
+      radial-gradient(circle at 85% 20%, rgba(247, 118, 142, 0.14), transparent 30%),
+      radial-gradient(circle at 50% 90%, rgba(122, 162, 247, 0.14), transparent 36%),
+      linear-gradient(180deg, #1b1710 0%, #241f18 50%, #191622 100%);
+    color: #fff3d1;
+  }
+  body.is-complete h1 {
+    color: #ffd54f;
+    text-shadow: 0 0 14px rgba(255, 213, 79, 0.45);
+  }
+  body.is-complete h1::after {
+    content: " 👑";
+  }
+  body.is-complete .panel {
+    background: rgba(38, 32, 24, 0.94);
+    border-color: #d4a43b;
+    box-shadow: 0 8px 28px rgba(212, 164, 59, 0.22), 0 0 0 2px rgba(255, 213, 79, 0.28);
+  }
+  body.is-complete .tab-btn.active {
+    background: linear-gradient(135deg, #d99b26, #ffd54f);
+    color: #1a1b26;
+    border-color: #ffd54f;
+  }
+  body.is-complete .question-box,
+  body.is-complete .mode-card,
+  body.is-complete .card,
+  body.is-complete .slot {
+    background: #1f1b15;
+    border-color: #9e7b2f;
+  }
+  body.is-complete .sec-label {
+    color: #ffd54f;
+  }
+  .complete-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, rgba(217, 155, 38, 0.25), rgba(255, 213, 79, 0.2));
+    border: 1.5px solid #ffd54f;
+    color: #ffe082;
+    padding: 5px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+    margin: 0 auto 12px;
+    box-shadow: 0 0 12px rgba(255, 213, 79, 0.2);
+  }
+  .cert-open-btn {
+    background: linear-gradient(135deg, #d99b26, #ffd54f);
+    color: #1a1b26;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(217, 155, 38, 0.32);
+    margin: 8px 0 4px;
+  }
+  .cert-open-btn:hover { filter: brightness(1.06); }
+
+  /* === 賞状モーダル === */
+  .cert-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(15, 13, 10, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    backdrop-filter: blur(3px);
+  }
+  .cert-card {
+    width: 100%;
+    max-width: 560px;
+    background: linear-gradient(180deg, #fffef9 0%, #fff6df 100%);
+    border: 6px double #c9962b;
+    border-radius: 14px;
+    padding: 28px 24px 24px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(240, 200, 105, 0.55);
+    color: #4a3518;
+    text-align: center;
+  }
+  .cert-title {
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 0.24em;
+    color: #a66f12;
+    margin: 4px 0 8px;
+  }
+  .cert-sub {
+    font-size: 13px;
+    font-weight: bold;
+    color: #c2492d;
+    margin-bottom: 14px;
+  }
+  .cert-body {
+    font-size: 14px;
+    line-height: 1.9;
+    margin: 12px 0 16px;
+  }
+  .cert-stats {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .cert-stat-pill {
+    background: #fff;
+    border: 1px solid #e2c170;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #8c5c0c;
+  }
+  .cert-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 3px solid #c94a4a;
+    color: #c94a4a;
+    font-weight: bold;
+    font-size: 12px;
+    line-height: 1.25;
+    transform: rotate(-10deg);
+    margin: 6px auto 12px;
+    background: rgba(255, 255, 255, 0.7);
+  }
+  .cert-date {
+    font-size: 12px;
+    color: #7d6238;
+    margin-bottom: 14px;
+  }
 </style>
 </head>
 <body>
 
 <h1>🍳 国語文法クッキング：用言の活用</h1>
+<div id="complete-banner" class="complete-banner hidden">🏆 図鑑全28種コンプリート！ 特別ゴールド仕様</div>
 
 <!-- ==================== スタート画面 ==================== -->
 <div id="v-start" class="panel">
   <div class="start-desc">
     動詞・形容詞・形容動詞の活用をマスターしよう！<br>
     遊びたいモードを選んでスタートしてください。
+  </div>
+  <div id="start-cert-wrap" class="hidden" style="margin-bottom:10px;">
+    <button type="button" class="cert-open-btn" onclick="openCertificate()">🏆 コンプリート賞状を見る</button>
   </div>
   <div class="mode-grid">
     <div class="mode-card" onclick="startMode('cook')">
@@ -136,6 +283,9 @@
 <!-- ==================== キッチン画面 ==================== -->
 <div id="v-cook" class="panel hidden">
   <h3>🔥 フライパン（下の冷蔵庫・図鑑から2つ選択）</h3>
+  <div id="cook-cert-wrap" class="hidden">
+    <button type="button" class="cert-open-btn" onclick="openCertificate()">🏆 コンプリート賞状を見る</button>
+  </div>
   <div class="cook-area">
     <div id="sl0" class="slot" onclick="rmSlot(0)">素材1</div>
     <div style="font-size:20px;">＋</div>
@@ -148,6 +298,30 @@
   <div class="sec-label">🍽️ 料理図鑑（22種）</div>
   <div id="i-list-dish" class="item-grid"></div>
   <br><button onclick="resetData()" style="background:#414868; color:#fff; border:none; padding:5px 10px; font-size:11px; cursor:pointer;">セーブデータ初期化</button>
+</div>
+
+<!-- ==================== コンプリート賞状モーダル ==================== -->
+<div id="cert-modal" class="cert-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title">
+  <div class="cert-card">
+    <div style="font-size:30px;">🏆🍳✨</div>
+    <div id="cert-modal-title" class="cert-title">表彰状</div>
+    <div class="cert-sub">国語文法クッキング 図鑑全28種コンプリート</div>
+    <div class="cert-body">
+      あなたは、動詞・形容詞・形容動詞の活用を極め、<br>
+      <b>全28種類の食材・料理</b>をすべて発見・調理されました。<br>
+      その素晴らしい文法力と探究心を称え、ここに表彰いたします。
+    </div>
+    <div class="cert-stats">
+      <span class="cert-stat-pill">図鑑達成: <span id="cert-disc">28/28</span></span>
+      <span class="cert-stat-pill">通算正解: <span id="cert-wins">0</span>問</span>
+      <span class="cert-stat-pill">最大連続: <span id="cert-best">0</span>問</span>
+    </div>
+    <div id="cert-date" class="cert-date">達成日：----年--月--日</div>
+    <div class="cert-seal">文法<br>料理長</div>
+    <div>
+      <button type="button" class="next-btn" style="background:linear-gradient(135deg,#d99b26,#ffd54f);" onclick="closeCertificate()">とじる</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -375,6 +549,41 @@ let cur = null, selR = "", selT = "", slots = [];
 let streakCount = 0;
 let streakDeck = [];
 
+function isDexComplete() {
+  return Object.keys(ITEMS).every(id => !!db.disc[id]);
+}
+
+function formatDateJP(ts) {
+  const d = ts ? new Date(ts) : new Date();
+  return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
+}
+
+function applyCompleteTheme() {
+  const done = isDexComplete();
+  document.body.classList.toggle('is-complete', done);
+  document.getElementById('complete-banner').classList.toggle('hidden', !done);
+  document.getElementById('start-cert-wrap').classList.toggle('hidden', !done);
+  document.getElementById('cook-cert-wrap').classList.toggle('hidden', !done);
+}
+
+function openCertificate() {
+  if (!isDexComplete()) return;
+  if (!db.completeDate) {
+    db.completeDate = Date.now();
+    localStorage.setItem('kq_cook_v3', JSON.stringify(db));
+  }
+  const totalItems = Object.keys(ITEMS).length;
+  document.getElementById('cert-disc').textContent = totalItems + '/' + totalItems;
+  document.getElementById('cert-wins').textContent = db.wins || 0;
+  document.getElementById('cert-best').textContent = db.bestStreak || 0;
+  document.getElementById('cert-date').textContent = '達成日：' + formatDateJP(db.completeDate);
+  document.getElementById('cert-modal').classList.remove('hidden');
+}
+
+function closeCertificate() {
+  document.getElementById('cert-modal').classList.add('hidden');
+}
+
 function save() {
   localStorage.setItem('kq_cook_v3', JSON.stringify(db));
   const discCount = Object.keys(db.disc).length;
@@ -387,6 +596,7 @@ function save() {
   document.getElementById('rate').textContent = discCount + '/' + totalItems;
   document.getElementById('cur-streak').textContent = streakCount;
   document.getElementById('best-streak').textContent = db.bestStreak;
+  applyCompleteTheme();
 }
 
 function buildStreakDeck() {
@@ -539,19 +749,26 @@ function step3(f) {
   } else {
     db.wins++; db.combo++;
     let bonus = '';
+    let justCompleted = false;
     if (db.combo >= 3) {
       db.combo = 0;
+      const wasComplete = isDexComplete();
       const pool = Object.keys(ITEMS).filter(k => ITEMS[k].d);
       const id = pool[Math.floor(Math.random() * pool.length)];
       db.inv[id] = (db.inv[id] || 0) + 1;
       db.disc[id] = true;
       bonus = '<br><br>🧺 <b>3問クリア報酬！食材『' + ITEMS[id].n + '』を手に入れた！</b>';
+      if (!wasComplete && isDexComplete()) {
+        db.completeDate = Date.now();
+        justCompleted = true;
+      }
     }
     if (db.cookDeck.length === 0) {
       bonus += '<br>🎊 <b>全' + Q.length + '問のリストを1周消化しました！次から新しい周回に入ります！</b>';
     }
     save();
     endQ(true, '🎉 大正解！【' + ans + '】<br>' + cur[6] + bonus, '次の問題へ ➔');
+    if (justCompleted) openCertificate();
   }
 }
 
@@ -600,12 +817,22 @@ function rmSlot(i) { if (slots[i]) { slots.splice(i, 1); drawCook(); } }
 
 function cook() {
   if (slots.length !== 2) return;
+  const wasComplete = isDexComplete();
   const used = slots.slice();
   db.inv[used[0]]--; db.inv[used[1]]--;
   const res = RECIPES[used.slice().sort().join('+')] || 'burn';
   db.inv[res] = (db.inv[res] || 0) + 1;
   db.disc[res] = true;
+  const nowComplete = isDexComplete();
+  if (!wasComplete && nowComplete && !db.completeDate) {
+    db.completeDate = Date.now();
+  }
   slots = []; save(); drawCook();
+
+  if (!wasComplete && nowComplete) {
+    openCertificate();
+    return;
+  }
 
   if (res === 'burn') {
     const pick = used[Math.floor(Math.random() * 2)];
@@ -665,7 +892,7 @@ function drawCook() {
 function resetData() {
   if (!confirm('食材・料理のデータ、正解数、連続記録をすべて初期化しますか？')) return;
   localStorage.removeItem('kq_cook_v3');
-  db = { inv:{}, disc:{}, wins:0, combo:0, bestStreak:0, cookDeck: createShuffledIndices() };
+  db = { inv:{}, disc:{}, wins:0, combo:0, bestStreak:0, completeDate:null, cookDeck: createShuffledIndices() };
   streakCount = 0;
   slots = []; save(); drawCook();
 }
